@@ -390,7 +390,38 @@ fn windows_io_error(error: windows::core::Error) -> std::io::Error {
     }
 }
 
-#[cfg(unix)]
+/// SELinux denies hard links to Android apps, so the kernel's no-replace rename publishes.
+#[cfg(target_os = "android")]
+pub async fn atomic_move_new(
+    source: impl AsRef<Path>,
+    target: impl AsRef<Path>,
+) -> Result<(), AtomicFsError> {
+    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+
+    use nix::libc;
+
+    let source = CString::new(source.as_ref().as_os_str().as_bytes())
+        .map_err(std::io::Error::from)?;
+    let target = CString::new(target.as_ref().as_os_str().as_bytes())
+        .map_err(std::io::Error::from)?;
+    // SAFETY: both paths are valid NUL-terminated strings for the duration of the call.
+    let result = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            source.as_ptr(),
+            libc::AT_FDCWD,
+            target.as_ptr(),
+            libc::RENAME_NOREPLACE as libc::c_uint,
+        )
+    };
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(std::io::Error::last_os_error().into())
+    }
+}
+
+#[cfg(all(unix, not(target_os = "android")))]
 pub async fn atomic_move_new(
     source: impl AsRef<Path>,
     target: impl AsRef<Path>,
