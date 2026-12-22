@@ -849,7 +849,11 @@ fn sysinfo_identity(pid: u32) -> Option<ProcessIdentity> {
     })
 }
 
-#[cfg(all(not(windows), not(any(target_os = "linux", target_os = "android")), not(target_os = "macos")))]
+#[cfg(all(
+    not(windows),
+    not(any(target_os = "linux", target_os = "android")),
+    not(target_os = "macos")
+))]
 fn native_process_identity(pid: u32) -> std::io::Result<Option<ProcessIdentity>> {
     Ok(sysinfo_identity(pid))
 }

@@ -69,11 +69,7 @@ pub fn suggest_service_config_dir(placeholder: &str) -> Option<PathBuf> {
     }
     #[cfg(target_os = "android")]
     {
-        Some(
-            PathBuf::from("/data/adb")
-                .join(placeholder)
-                .join("config"),
-        )
+        Some(PathBuf::from("/data/adb").join(placeholder).join("config"))
     }
     #[cfg(target_os = "macos")]
     {

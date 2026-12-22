@@ -400,10 +400,10 @@ pub async fn atomic_move_new(
 
     use nix::libc;
 
-    let source = CString::new(source.as_ref().as_os_str().as_bytes())
-        .map_err(std::io::Error::from)?;
-    let target = CString::new(target.as_ref().as_os_str().as_bytes())
-        .map_err(std::io::Error::from)?;
+    let source =
+        CString::new(source.as_ref().as_os_str().as_bytes()).map_err(std::io::Error::from)?;
+    let target =
+        CString::new(target.as_ref().as_os_str().as_bytes()).map_err(std::io::Error::from)?;
     // SAFETY: both paths are valid NUL-terminated strings for the duration of the call.
     let result = unsafe {
         libc::renameat2(

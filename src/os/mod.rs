@@ -122,7 +122,10 @@ fn terminate_tree(root: u32) -> std::io::Result<()> {
         );
     }
     for pid in tree.into_iter().rev() {
-        match kill(nix::unistd::Pid::from_raw(pid.as_u32() as i32), Signal::SIGTERM) {
+        match kill(
+            nix::unistd::Pid::from_raw(pid.as_u32() as i32),
+            Signal::SIGTERM,
+        ) {
             Ok(()) => tracing::info!(%pid, "process is killed"),
             Err(Errno::ESRCH) => {}
             Err(error) => return Err(error.into()),
@@ -180,7 +183,10 @@ mod tests {
         while std::fs::read_to_string(format!("/proc/{grandchild}/stat"))
             .is_ok_and(|stat| !stat.contains(") Z ") && !stat.contains(") X "))
         {
-            assert!(std::time::Instant::now() < deadline, "the grandchild survived");
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the grandchild survived"
+            );
             std::thread::yield_now();
         }
     }
